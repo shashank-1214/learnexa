@@ -137,7 +137,7 @@ L
 
 <span className="brand-logo-text">
 
-learnxa
+learnexa
 
 </span>
 

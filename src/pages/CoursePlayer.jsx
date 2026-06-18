@@ -7,6 +7,11 @@ import { getFallbackContent, generateQuiz, generateFinalAssignment, getCourseVid
 import { normalizeArray, safeRender } from "../utils/normalizeArray";
 import { useAuth } from "../context/AuthContext";
 import ProgressBar from "../components/ProgressBar";
+import {
+  FaCheckCircle, FaCheck, FaPlay, FaClipboardList, FaQuestionCircle,
+  FaTrophy, FaLock, FaChevronDown, FaChevronRight, FaArrowLeft,
+  FaBookOpen, FaVideo, FaArrowRight, FaSpinner, FaLightbulb
+} from "react-icons/fa";
 import "./CoursePlayer.css";
 
 const cleanCourseName = (name, description) => {
@@ -742,7 +747,7 @@ const CoursePlayer = () => {
     if (done) {
       return (
         <button className="btn-complete-sub completed" disabled style={{ opacity: 0.75, cursor: "not-allowed" }}>
-          ✓ Completed
+          <FaCheck style={{ marginRight: 6 }} /> Completed
         </button>
       );
     }
@@ -752,7 +757,7 @@ const CoursePlayer = () => {
         onClick={() => handleMarkComplete(itemId, itemType)}
         disabled={submittingProgress}
       >
-        {submittingProgress ? "Recording progress..." : "Mark Complete"}
+        {submittingProgress ? <><FaSpinner className="spin-icon" style={{ marginRight: 6 }} />Recording...</> : "Mark Complete"}
       </button>
     );
   };
@@ -822,221 +827,277 @@ const CoursePlayer = () => {
 
   return (
     <div className="lms-player-container">
-      {/* Left Panel: Syllabus Roadmap Sidebar */}
+      {/* Left Panel: Syllabus Sidebar */}
       <aside className="player-sidebar-wrapper">
+
+        {/* ── STICKY HEADER: Brand + Course Name + Progress ── */}
         <div className="sidebar-header">
+          <div className="sidebar-brand-strip">
+            <div className="sidebar-brand-icon">L</div>
+            <span className="sidebar-brand-label">LernX</span>
+          </div>
+
           <h3 className="course-sidebar-title">{cleanCourseName(course?.name, course?.description)}</h3>
-          <div className="sidebar-progress-container">
-            <div className="progress-info">
-              <span>Course Progress</span>
-              <span className="progress-value">{progress}%</span>
+
+          <div className="sidebar-progress-wrap">
+            <div className="sidebar-progress-ring-area">
+              <svg className="progress-ring-svg" viewBox="0 0 56 56">
+                <defs>
+                  <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#6366f1" />
+                    <stop offset="50%" stopColor="#a855f7" />
+                    <stop offset="100%" stopColor="#ec4899" />
+                  </linearGradient>
+                </defs>
+                <circle cx="28" cy="28" r="22" className="ring-track" />
+                <circle
+                  cx="28" cy="28" r="22"
+                  className="ring-fill"
+                  strokeDasharray={`${2 * Math.PI * 22}`}
+                  strokeDashoffset={`${2 * Math.PI * 22 * (1 - progress / 100)}`}
+                />
+              </svg>
+              <span className="ring-percent">{progress}%</span>
             </div>
-            <ProgressBar progress={progress} />
+            <div className="sidebar-progress-text-col">
+              <span className="sidebar-progress-label">Course Progress</span>
+              <div className="sidebar-progress-bar-track">
+                <div className="sidebar-progress-bar-fill" style={{ width: `${Math.max(progress, 0)}%` }} />
+              </div>
+              <span className="sidebar-progress-sublabel">
+                {progress === 100 ? '🎉 Completed!' : progress > 0 ? `${progress}% done — keep going!` : 'Just started'}
+              </span>
+            </div>
           </div>
         </div>
 
-        <nav className="sidebar-syllabus">
-          {/* Tutorials Section */}
-          <div className="module-accordion">
-            <button className="module-trigger" onClick={() => toggleSection("tutorials")}>
-              <span className="module-title">{sectionsExpanded.tutorials ? "▼" : "▶"} Tutorials</span>
-            </button>
-            {sectionsExpanded.tutorials && (
-              <ul className="submodule-list">
-                {normalizeArray(tutorials).map((tut) => {
-                  const isSelected = activeItem?.type === "tutorial" && activeItem.data._id === tut._id;
-                  const done = isCompleted(tut._id, "tutorial");
-                  return (
-                    <li key={tut._id}>
-                      <button
-                        className={`submodule-item-row ${isSelected ? "active" : ""} ${done ? "completed" : ""}`}
-                        onClick={() => setActiveItem({ type: "tutorial", data: tut })}
-                      >
-                        <span className={`icon-prefix ${done ? "completed-tick" : ""}`}>
-                          {done ? "✓" : isSelected ? "→" : "•"}
-                        </span>
-                        <span className="item-text">{tut.name}</span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
-
-          {/* Videos Section */}
-          <div className="module-accordion">
-            <button className="module-trigger" onClick={() => toggleSection("videos")}>
-              <span className="module-title">{sectionsExpanded.videos ? "▼" : "▶"} Videos</span>
-            </button>
-            {sectionsExpanded.videos && (
-              <ul className="submodule-list">
-                {videos.length === 0 ? (
-                  <li className="empty-submodules" style={{ padding: "0.75rem 2rem", fontSize: "0.75rem", color: "#64748b" }}>No videos available</li>
-                ) : (
-                  normalizeArray(videos).map((vid) => {
-                    const isSelected = activeItem?.type === "video" && activeItem.data._id === vid._id;
-                    const done = isCompleted(vid._id, "video");
-                    return (
-                      <li key={vid._id}>
-                        <button
-                          className={`submodule-item-row ${isSelected ? "active" : ""} ${done ? "completed" : ""}`}
-                          onClick={() => setActiveItem({ type: "video", data: vid })}
-                        >
-                          <span className={`icon-prefix ${done ? "completed-tick" : ""}`}>
-                            {done ? "✓" : isSelected ? "→" : "▶"}
-                          </span>
-                          <span className="item-text">{vid.title}</span>
-                        </button>
-                      </li>
-                    );
-                  })
-                )}
-              </ul>
-            )}
-          </div>
-
-          {/* Assignments Section */}
-          <div className="module-accordion">
-            <button className="module-trigger" onClick={() => toggleSection("assignments")}>
-              <span className="module-title">{sectionsExpanded.assignments ? "▼" : "▶"} Assignments</span>
-            </button>
-            {sectionsExpanded.assignments && (
-              <ul className="submodule-list">
-                {assignments.length === 0 ? (
-                  <li className="empty-submodules" style={{ padding: "0.75rem 2rem", fontSize: "0.75rem", color: "#64748b" }}>No assignments available</li>
-                ) : (
-                  normalizeArray(assignments).map((asm) => {
-                    const isSelected = activeItem?.type === "assignment" && activeItem.data._id === asm._id;
-                    const done = isCompleted(asm._id, "assignment");
-                    return (
-                      <li key={asm._id}>
-                        <button
-                          className={`submodule-item-row ${isSelected ? "active" : ""} ${done ? "completed" : ""}`}
-                          onClick={() => setActiveItem({ type: "assignment", data: asm })}
-                        >
-                          <span className={`icon-prefix ${done ? "completed-tick" : ""}`}>
-                            {done ? "✓" : isSelected ? "→" : "📝"}
-                          </span>
-                          <span className="item-text">{asm.title}</span>
-                        </button>
-                      </li>
-                    );
-                  })
-                )}
-              </ul>
-            )}
-          </div>
-
-          {/* Quizzes Section */}
-          <div className="module-accordion">
-            <button className="module-trigger" onClick={() => toggleSection("quizzes")}>
-              <span className="module-title">{sectionsExpanded.quizzes ? "▼" : "▶"} Quizzes</span>
-            </button>
-            {sectionsExpanded.quizzes && (
-              <ul className="submodule-list">
-                {quizzes.length === 0 ? (
-                  <li className="empty-submodules" style={{ padding: "0.75rem 2rem", fontSize: "0.75rem", color: "#64748b" }}>No quizzes available</li>
-                ) : (
-                  normalizeArray(quizzes).map((qz) => {
-                    const isSelected = activeItem?.type === "quiz" && activeItem.data._id === qz._id;
-                    const done = isCompleted(qz._id, "quiz");
-                    return (
-                      <li key={qz._id}>
-                        <button
-                          className={`submodule-item-row ${isSelected ? "active" : ""} ${done ? "completed" : ""}`}
-                          onClick={() => setActiveItem({ type: "quiz", data: qz })}
-                        >
-                          <span className={`icon-prefix ${done ? "completed-tick" : ""}`}>
-                            {done ? "✓" : isSelected ? "→" : "❓"}
-                          </span>
-                          <span className="item-text">{qz.title || qz.name || "Quiz"}</span>
-                        </button>
-                      </li>
-                    );
-                  })
-                )}
-              </ul>
-            )}
-          </div>
-
-          {/* Final Assignment Section */}
-          <div className="module-accordion">
-            <button className="module-trigger" onClick={() => toggleSection("finalAssignment")}>
-              <span className="module-title">{sectionsExpanded.finalAssignment ? "▼" : "▶"} Final Assignment</span>
-            </button>
-            {sectionsExpanded.finalAssignment && (
-              <ul className="submodule-list">
-                {finalAssignments.length === 0 ? (
-                  <li className="empty-submodules" style={{ padding: "0.75rem 2rem", fontSize: "0.75rem", color: "#64748b" }}>No final assignment available</li>
-                ) : (
-                  normalizeArray(finalAssignments).map((final) => {
-                    const isSelected = activeItem?.type === "final-assignment" && activeItem.data._id === final._id;
-                    const done = isCompleted(final._id, "final-assignment");
-                    return (
-                      <li key={final._id}>
-                        <button
-                          className={`submodule-item-row ${isSelected ? "active" : ""} ${done ? "completed" : ""}`}
-                          onClick={() => setActiveItem({ type: "final-assignment", data: final })}
-                        >
-                          <span className={`icon-prefix ${done ? "completed-tick" : ""}`}>
-                            {done ? "✓" : isSelected ? "→" : "📋"}
-                          </span>
-                          <span className="item-text">{final.title || final.name || "Final Task"}</span>
-                        </button>
-                      </li>
-                    );
-                  })
-                )}
-              </ul>
-            )}
-          </div>
-
-          {/* Certificate row */}
-          <div className="sidebar-certificate-row">
-            {!isUnlocked ? (
-              <div className="certificate-item locked" title="Complete all course requirements to unlock">
-                <span className="icon-prefix">🔒</span>
-                <span className="item-text">Complete all course requirements to unlock</span>
-              </div>
-            ) : certificateData ? (
-              <button
-                className={`certificate-item unlocked ${activeItem?.type === "certificate" ? "active" : ""}`}
-                onClick={() => setActiveItem({ type: "certificate", data: certificateData })}
-              >
-                <span className="icon-prefix">🏆</span>
-                <span className="item-text">View Certificate</span>
+        {/* ── SCROLLABLE BODY: Nav + Footer ── */}
+        <div className="sidebar-scroll-body">
+          <nav className="sidebar-syllabus">
+            {/* Tutorials Section */}
+            <div className="module-accordion">
+              <button className="module-trigger" onClick={() => toggleSection("tutorials")}>
+                <span className="module-title">
+                  <FaBookOpen className="section-icon" />
+                  Tutorials
+                </span>
+                <span className="module-chevron">
+                  {sectionsExpanded.tutorials ? <FaChevronDown size={11} /> : <FaChevronRight size={11} />}
+                </span>
               </button>
-            ) : (
-              <button
-                className={`certificate-item unlocked claimable ${activeItem?.type === "certificate-form" ? "active" : ""}`}
-                onClick={() => setActiveItem({ type: "certificate-form", data: {} })}
-                disabled={submittingProgress}
-              >
-                <span className="icon-prefix">🏆</span>
-                <span className="item-text">Generate Certificate</span>
-              </button>
-            )}
-          </div>
-        </nav>
+              {sectionsExpanded.tutorials && (
+                <ul className="submodule-list">
+                  {normalizeArray(tutorials).map((tut) => {
+                    const isSelected = activeItem?.type === "tutorial" && activeItem.data._id === tut._id;
+                    const done = isCompleted(tut._id, "tutorial");
+                    return (
+                      <li key={tut._id}>
+                        <button
+                          className={`submodule-item-row ${isSelected ? "active" : ""} ${done ? "completed" : ""}`}
+                          onClick={() => setActiveItem({ type: "tutorial", data: tut })}
+                        >
+                          <span className={`icon-prefix ${done ? "completed-tick" : ""}`}>
+                            {done ? <FaCheckCircle /> : isSelected ? <FaArrowRight size={10} /> : <span className="dot-bullet" />}
+                          </span>
+                          <span className="item-text">{tut.name}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
 
-        <div className="sidebar-footer">
-          <button className="btn-leave-player" onClick={() => navigate(`/course/${courseId}`)}>
-            ← Leave Player
-          </button>
+            {/* Videos Section */}
+            <div className="module-accordion">
+              <button className="module-trigger" onClick={() => toggleSection("videos")}>
+                <span className="module-title">
+                  <FaVideo className="section-icon" />
+                  Videos
+                </span>
+                <span className="module-chevron">
+                  {sectionsExpanded.videos ? <FaChevronDown size={11} /> : <FaChevronRight size={11} />}
+                </span>
+              </button>
+              {sectionsExpanded.videos && (
+                <ul className="submodule-list">
+                  {videos.length === 0 ? (
+                    <li className="empty-submodules" style={{ padding: "0.65rem 1rem", fontSize: "0.75rem", color: "#64748b" }}>No videos available</li>
+                  ) : (
+                    normalizeArray(videos).map((vid) => {
+                      const isSelected = activeItem?.type === "video" && activeItem.data._id === vid._id;
+                      const done = isCompleted(vid._id, "video");
+                      return (
+                        <li key={vid._id}>
+                          <button
+                            className={`submodule-item-row ${isSelected ? "active" : ""} ${done ? "completed" : ""}`}
+                            onClick={() => setActiveItem({ type: "video", data: vid })}
+                          >
+                            <span className={`icon-prefix ${done ? "completed-tick" : ""}`}>
+                              {done ? <FaCheckCircle /> : <FaPlay size={9} />}
+                            </span>
+                            <span className="item-text">{vid.title}</span>
+                          </button>
+                        </li>
+                      );
+                    })
+                  )}
+                </ul>
+              )}
+            </div>
+
+            {/* Assignments Section */}
+            <div className="module-accordion">
+              <button className="module-trigger" onClick={() => toggleSection("assignments")}>
+                <span className="module-title">
+                  <FaClipboardList className="section-icon" />
+                  Assignments
+                </span>
+                <span className="module-chevron">
+                  {sectionsExpanded.assignments ? <FaChevronDown size={11} /> : <FaChevronRight size={11} />}
+                </span>
+              </button>
+              {sectionsExpanded.assignments && (
+                <ul className="submodule-list">
+                  {assignments.length === 0 ? (
+                    <li className="empty-submodules" style={{ padding: "0.65rem 1rem", fontSize: "0.75rem", color: "#64748b" }}>No assignments available</li>
+                  ) : (
+                    normalizeArray(assignments).map((asm) => {
+                      const isSelected = activeItem?.type === "assignment" && activeItem.data._id === asm._id;
+                      const done = isCompleted(asm._id, "assignment");
+                      return (
+                        <li key={asm._id}>
+                          <button
+                            className={`submodule-item-row ${isSelected ? "active" : ""} ${done ? "completed" : ""}`}
+                            onClick={() => setActiveItem({ type: "assignment", data: asm })}
+                          >
+                            <span className={`icon-prefix ${done ? "completed-tick" : ""}`}>
+                              {done ? <FaCheckCircle /> : <FaClipboardList size={11} />}
+                            </span>
+                            <span className="item-text">{asm.title}</span>
+                          </button>
+                        </li>
+                      );
+                    })
+                  )}
+                </ul>
+              )}
+            </div>
+
+            {/* Quizzes Section */}
+            <div className="module-accordion">
+              <button className="module-trigger" onClick={() => toggleSection("quizzes")}>
+                <span className="module-title">
+                  <FaQuestionCircle className="section-icon" />
+                  Quizzes
+                </span>
+                <span className="module-chevron">
+                  {sectionsExpanded.quizzes ? <FaChevronDown size={11} /> : <FaChevronRight size={11} />}
+                </span>
+              </button>
+              {sectionsExpanded.quizzes && (
+                <ul className="submodule-list">
+                  {quizzes.length === 0 ? (
+                    <li className="empty-submodules" style={{ padding: "0.65rem 1rem", fontSize: "0.75rem", color: "#64748b" }}>No quizzes available</li>
+                  ) : (
+                    normalizeArray(quizzes).map((qz) => {
+                      const isSelected = activeItem?.type === "quiz" && activeItem.data._id === qz._id;
+                      const done = isCompleted(qz._id, "quiz");
+                      return (
+                        <li key={qz._id}>
+                          <button
+                            className={`submodule-item-row ${isSelected ? "active" : ""} ${done ? "completed" : ""}`}
+                            onClick={() => setActiveItem({ type: "quiz", data: qz })}
+                          >
+                            <span className={`icon-prefix ${done ? "completed-tick" : ""}`}>
+                              {done ? <FaCheckCircle /> : <FaQuestionCircle size={11} />}
+                            </span>
+                            <span className="item-text">{qz.title || qz.name || "Quiz"}</span>
+                          </button>
+                        </li>
+                      );
+                    })
+                  )}
+                </ul>
+              )}
+            </div>
+
+            {/* Final Assignment Section */}
+            <div className="module-accordion">
+              <button className="module-trigger" onClick={() => toggleSection("finalAssignment")}>
+                <span className="module-title">
+                  <FaClipboardList className="section-icon" />
+                  Final Assignment
+                </span>
+                <span className="module-chevron">
+                  {sectionsExpanded.finalAssignment ? <FaChevronDown size={11} /> : <FaChevronRight size={11} />}
+                </span>
+              </button>
+              {sectionsExpanded.finalAssignment && (
+                <ul className="submodule-list">
+                  {finalAssignments.length === 0 ? (
+                    <li className="empty-submodules" style={{ padding: "0.65rem 1rem", fontSize: "0.75rem", color: "#64748b" }}>No final assignment available</li>
+                  ) : (
+                    normalizeArray(finalAssignments).map((final) => {
+                      const isSelected = activeItem?.type === "final-assignment" && activeItem.data._id === final._id;
+                      const done = isCompleted(final._id, "final-assignment");
+                      return (
+                        <li key={final._id}>
+                          <button
+                            className={`submodule-item-row ${isSelected ? "active" : ""} ${done ? "completed" : ""}`}
+                            onClick={() => setActiveItem({ type: "final-assignment", data: final })}
+                          >
+                            <span className={`icon-prefix ${done ? "completed-tick" : ""}`}>
+                              {done ? <FaCheckCircle /> : <FaClipboardList size={11} />}
+                            </span>
+                            <span className="item-text">{final.title || final.name || "Final Task"}</span>
+                          </button>
+                        </li>
+                      );
+                    })
+                  )}
+                </ul>
+              )}
+            </div>
+
+            {/* Certificate row */}
+            <div className="sidebar-certificate-row">
+              {!isUnlocked ? (
+                <div className="certificate-item locked" title="Complete all course requirements to unlock">
+                  <span className="icon-prefix"><FaLock size={13} /></span>
+                  <span className="item-text">Complete all to unlock certificate</span>
+                </div>
+              ) : certificateData ? (
+                <button
+                  className={`certificate-item unlocked ${activeItem?.type === "certificate" ? "active" : ""}`}
+                  onClick={() => setActiveItem({ type: "certificate", data: certificateData })}
+                >
+                  <span className="icon-prefix"><FaTrophy size={14} /></span>
+                  <span className="item-text">View Certificate</span>
+                </button>
+              ) : (
+                <button
+                  className={`certificate-item unlocked claimable ${activeItem?.type === "certificate-form" ? "active" : ""}`}
+                  onClick={() => setActiveItem({ type: "certificate-form", data: {} })}
+                  disabled={submittingProgress}
+                >
+                  <span className="icon-prefix"><FaTrophy size={14} /></span>
+                  <span className="item-text">Generate Certificate</span>
+                </button>
+              )}
+            </div>
+          </nav>
+
+          <div className="sidebar-footer">
+            <button className="btn-leave-player" onClick={() => navigate(`/course/${courseId}`)}>
+              <FaArrowLeft style={{ marginRight: 6 }} /> Leave Player
+            </button>
+          </div>
         </div>
       </aside>
 
       {/* Right Panel: Content viewport area */}
       <main className="player-content-area">
-        {/* Top Header Row */}
-        <header className="player-top-bar">
-          <h2 className="player-top-course-title">{cleanCourseName(course?.name, course?.description)}</h2>
-          <div className="player-header-progress">
-            <span>Progress: {progress}%</span>
-            <ProgressBar progress={progress} />
-          </div>
-        </header>
 
         {/* Content Viewport */}
         <div className="player-viewport">
@@ -1046,7 +1107,7 @@ const CoursePlayer = () => {
               {activeItem.type === "tutorial" && (
                 <div className="submodule-detail-body">
                   <div className="submodule-header">
-                    <span className="current-node-tag">📖 Tutorial</span>
+                    <span className="current-node-tag"><FaBookOpen style={{marginRight:5}} />Tutorial</span>
                     <h1>{activeItem.data.name}</h1>
                   </div>
                   <div className="tab-viewport-body">
@@ -1064,7 +1125,8 @@ const CoursePlayer = () => {
                         )}
                       </p>
                       <div className="tutorial-box">
-                        💡 <strong>LernX Tip:</strong> Try recreating concepts and commands covered in these materials locally in your environment.
+                        <FaLightbulb style={{color:'#f59e0b', marginRight:6, flexShrink:0}} />
+                        <strong>Learnexa Tip:</strong> Try recreating concepts and commands covered in these materials locally in your environment.
                       </div>
                     </div>
                   </div>
@@ -1187,7 +1249,7 @@ const CoursePlayer = () => {
               {activeItem.type === "quiz" && (
                 <div className="submodule-detail-body">
                   <div className="submodule-header">
-                    <span className="current-node-tag">❓ Module Quiz</span>
+                    <span className="current-node-tag"><FaQuestionCircle style={{marginRight:5}} />Module Quiz</span>
                     <h1>{activeItem.data.title || "Topic assessment"}</h1>
                   </div>
                   <div className="tab-viewport-body">
@@ -1263,7 +1325,7 @@ const CoursePlayer = () => {
               {activeItem.type === "final-assignment" && (
                 <div className="submodule-detail-body">
                   <div className="submodule-header">
-                    <span className="current-node-tag">🎓 Final Course Assessment</span>
+                    <span className="current-node-tag"><FaTrophy style={{marginRight:5}} />Final Course Assessment</span>
                     <h1>{activeItem.data.title || activeItem.data.name || "Final Exam"}</h1>
                     {activeItem.data.maxMarks && (
                       <div className="video-meta">Max Marks: {activeItem.data.maxMarks}</div>
@@ -1273,7 +1335,7 @@ const CoursePlayer = () => {
                     <div className="assignment-card-item">
                       <p className="asm-desc">
                         {activeItem.data.description ||
-                          "Complete the final verification project to earn your LernX digital completion certificate."}
+                          "Complete the final verification project to earn your Learnexa digital completion certificate."}
                       </p>
                     </div>
                     {isCompleted(activeItem.data._id, "final-assignment") || submittedFinal ? (
@@ -1331,7 +1393,7 @@ const CoursePlayer = () => {
               {activeItem.type === "certificate" && (
                 <div className="submodule-detail-body">
                   <div className="submodule-header">
-                    <span className="current-node-tag">🏆 LernX Digital Credential</span>
+                    <span className="current-node-tag"><FaTrophy style={{marginRight:5}} />Learnexa Digital Credential</span>
                     <h1>Verification Code: {activeItem.data._id}</h1>
                   </div>
                   <div className="tab-viewport-body" style={{ textAlign: "center", padding: "2rem" }}>
@@ -1353,7 +1415,7 @@ const CoursePlayer = () => {
               {activeItem.type === "certificate-form" && (
                 <div className="submodule-detail-body">
                   <div className="certificate-generation-form-card">
-                    <h2>🏆 Request Digital Certificate</h2>
+                    <h2><FaTrophy style={{marginRight:8, color:'#f59e0b'}} />Request Digital Certificate</h2>
                     
                     {certificateData ? (
                       <div className="success-message" style={{ textAlign: "center", padding: "1.5rem" }}>
@@ -1460,7 +1522,7 @@ const CoursePlayer = () => {
             <div className="player-welcome-panel">
               <div className="welcome-player-card">
                 <div className="welcome-icon">⚡</div>
-                <h1>Welcome to {cleanCourseName(course?.name, course?.description) || "LernX Platform"}</h1>
+                <h1>Welcome to {cleanCourseName(course?.name, course?.description) || "Learnexa Platform"}</h1>
                 <p>Select any item from the roadmap sidebar to start learning.</p>
                 <div className="welcome-prog-box">
                   <span>Course Completed:</span>

@@ -1,10 +1,13 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
 
 .navbar-container {
   width: 100%;
   height: 72px;
-  background-color: var(--bg-primary);
-  border-bottom: 1px solid #e2e8f0;
+  background-color: var(--bg-navbar);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid var(--border-glass);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -18,7 +21,9 @@
 }
 
 .navbar-container.auth-canvas-nav {
-  background-color: #f8fafc;
+  background-color: transparent;
+  border-bottom: none;
+  box-shadow: none;
 }
 
 /* BRAND LOGO MARK */

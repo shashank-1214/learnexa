@@ -25,6 +25,12 @@ import Events from "./pages/Events";
 import Profile from "./pages/Profile";
 import Certificate from "./pages/Certificate";
 
+// CUSTOM CURSOR
+import CustomCursor from "./components/CustomCursor/CustomCursor";
+
+// AI CHAT WIDGET
+import AIChatWidget from "./components/AIChatWidget/AIChatWidget";
+
 // OLD COMPATIBLE (FOR HOMEPAGE VIEWPORT PRESERVING)
 import OldCourses from "./components/Courses/Courses";
 
@@ -92,6 +98,8 @@ function App() {
     <ThemeProvider>
       <AuthProvider>
         <BrowserRouter>
+          <CustomCursor />
+          <AIChatWidget />
           <AppContent />
         </BrowserRouter>
       </AuthProvider>

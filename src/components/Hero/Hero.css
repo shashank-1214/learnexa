@@ -88,97 +88,68 @@
   position: relative;
 }
 
-/* Modern tech canvas instead of basic gradient shapes */
 .hero-card {
   width: 100%;
   max-width: 500px;
   height: 380px;
-  border-radius: 20px;
-  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  border-radius: 24px;
+  background: var(--primary-gradient);
   position: relative;
   overflow: hidden;
-  box-shadow: 
-    0 10px 30px -10px rgba(15, 23, 42, 0.3),
-    0 20px 40px -12px rgba(15, 23, 42, 0.2);
+  box-shadow: 0 20px 50px rgba(124, 58, 237, 0.3);
   display: flex;
   align-items: center;
   justify-content: center;
+  color: white;
 }
 
-/* Tech Grid Pattern Overlay */
-.hero-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-                    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
-  background-size: 20px 20px;
-}
-
-/* Clean abstract UI design nodes instead of raw shapes */
-.tech-glow-circle {
-  width: 280px;
-  height: 280px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
-  position: absolute;
-  animation: pulseGlow 4s ease-in-out infinite alternate;
-}
-
-@keyframes pulseGlow {
-  0% { transform: scale(0.95); opacity: 0.8; }
-  100% { transform: scale(1.05); opacity: 1; }
-}
-
-/* Sleek Premium Glassmorphism Floating Badge */
-.glass-stat-badge {
-  position: absolute;
-  bottom: 40px;
-  left: -20px;
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 16px 24px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-  animation: floatBadge 6s ease-in-out infinite;
-}
-
-.badge-icon {
-  width: 40px;
-  height: 40px;
-  background: linear-gradient(135deg, #3b82f6, #7c3aed);
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-}
-
-.badge-info {
+.hero-card-content {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  text-align: center;
+  z-index: 2;
+  padding: 32px;
 }
 
-.badge-num {
-  font-size: 18px;
-  font-weight: 700;
-  color: #ffffff;
+.hero-laptop-icon {
+  margin-bottom: 24px;
+  opacity: 0.9;
+  width: 80px;
+  height: 80px;
 }
 
-.badge-text {
-  font-size: 12px;
-  color: #94a3b8;
+.hero-card h2 {
+  font-size: 28px;
+  font-weight: 800;
+  margin: 0 0 8px 0;
+  letter-spacing: 1px;
+}
+
+.hero-card p {
+  font-size: 16px;
   font-weight: 500;
+  opacity: 0.8;
+  margin: 0;
 }
 
-@keyframes floatBadge {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
+/* Glass shine effect over the card */
+.hero-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.2) 50%, rgba(255,255,255,0) 100%);
+  transform: skewX(-25deg);
+  animation: shine 6s infinite;
+}
+
+@keyframes shine {
+  0% { left: -100%; }
+  20% { left: 200%; }
+  100% { left: 200%; }
 }
 
 /* ================= RESPONSIVE DESIGN ================= */

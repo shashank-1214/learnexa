@@ -87,11 +87,28 @@ const CourseCard = ({ course, enrollment, onEnroll }) => {
 
       <div className="course-card-footer">
         <button
-          className={`btn-course-action ${isEnrolled ? "enrolled" : ""}`}
+          className={`btn-course-action ${isEnrolled ? "enrolled" : "unenrolled"} ${loading ? "loading" : ""}`}
           onClick={handleButtonClick}
           disabled={loading}
         >
-          {loading ? "Enrolling..." : isEnrolled ? "Continue Learning" : "Start Learning"}
+          {loading ? (
+            <>
+              <svg className="btn-spinner" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle className="spinner-circle" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+              </svg>
+              <span>Enrolling...</span>
+            </>
+          ) : isEnrolled ? (
+            <>
+              <span>Continue Learning</span>
+              <svg className="btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+            </>
+          ) : (
+            <span>Start Learning</span>
+          )}
         </button>
       </div>
     </div>

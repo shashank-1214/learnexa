@@ -1,20 +1,22 @@
 .lms-sidebar {
   width: 320px;
-  background: var(--bg-primary);
-  border-right: 1px solid #e5e7eb;
+  background: var(--bg-card);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-right: 1px solid var(--border-glass);
   height: calc(100vh - 4.5rem);
   display: flex;
   flex-direction: column;
   position: sticky;
   top: 4.5rem;
   overflow-y: auto;
-  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.02);
+  box-shadow: 2px 0 12px rgba(0, 0, 0, 0.03);
 }
 
 .sidebar-header {
   padding: 1.5rem;
-  border-bottom: 1px solid #f3f4f6;
-  background: #fafafa;
+  border-bottom: 1px solid var(--border-glass);
+  background: transparent;
 }
 
 .course-sidebar-title {
@@ -147,10 +149,11 @@
 .submodule-item:hover {
   background: rgba(99, 102, 241, 0.04);
   color: #6366f1;
+  transform: translateX(2px);
 }
 
 .submodule-item.selected {
-  background: rgba(99, 102, 241, 0.08);
+  background: linear-gradient(90deg, rgba(99, 102, 241, 0.1) 0%, rgba(99, 102, 241, 0.01) 100%);
   color: #4f46e5;
   font-weight: 600;
   border-left-color: #6366f1;

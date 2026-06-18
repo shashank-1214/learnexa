@@ -11,12 +11,12 @@ function Footer() {
 
         <div className="footer-section">
 
-          <h2>About LernX</h2>
+          <h2>About Learnexa</h2>
 
           <div className="footer-line"></div>
 
           <p>
-            LernX is a beginner-friendly
+            Learnexa is a beginner-friendly
             e-learning platform committed to
             making education accessible,
             engaging, and professional.
@@ -58,7 +58,7 @@ function Footer() {
 
           <ul>
 
-            <li>📧 support@lernx.com</li>
+            <li>📧 support@learnexa.com</li>
 
             <li>📞 +1 (555) 019-2834</li>
 

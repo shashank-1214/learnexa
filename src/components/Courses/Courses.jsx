@@ -1,6 +1,12 @@
 import React,{useEffect,useState} from "react";
 import {useNavigate} from "react-router-dom";
+import {
+  FaCode, FaBriefcase, FaGlobe, FaChartLine, FaPaintBrush,
+  FaHandshake, FaCloud, FaShieldAlt, FaFlask, FaRobot,
+  FaKeyboard, FaBook, FaArrowRight
+} from "react-icons/fa";
 import "./Courses.css";
+import "../../pages/Courses.css";
 
 
 const BASE_URL =
@@ -31,44 +37,32 @@ const [loading,setLoading]=useState(true);
 
 
 // IMAGE
-
-
-const getImage=(name="")=>{
-
-
-name=name.toLowerCase();
-
-
-
-if(name.includes("tech"))
-
-return "https://images.unsplash.com/photo-1498050108023-c5249f4df085";
-
-
-if(name.includes("ai"))
-
-return "https://images.unsplash.com/photo-1677442136019-21780ecad995";
-
-
-if(name.includes("business"))
-
-return "https://images.unsplash.com/photo-1552664730-d307ca884978";
-
-
-
-return "https://images.unsplash.com/photo-1522202176988-66273c2fd55f";
-
-
+const getHierarchyIcon = (name = "") => {
+  const n = name.toLowerCase();
+  if (n.includes("tech") && !n.includes("non")) return <FaCode />;
+  if (n.includes("non")) return <FaBriefcase />;
+  if (n.includes("web")) return <FaGlobe />;
+  if (n.includes("data")) return <FaChartLine />;
+  if (n.includes("design")) return <FaPaintBrush />;
+  if (n.includes("business")) return <FaHandshake />;
+  if (n.includes("cloud")) return <FaCloud />;
+  if (n.includes("cyber") || n.includes("security")) return <FaShieldAlt />;
+  if (n.includes("science")) return <FaFlask />;
+  if (n.includes("artificial")) return <FaRobot />;
+  if (n.includes("code") || n.includes("program")) return <FaKeyboard />;
+  return <FaBook />;
 };
 
-
-
-
-
-
-
-
-
+const getHierarchyDesc = (name = "", description = "") => {
+  if (description) return description;
+  const n = name.toLowerCase();
+  if (n.includes("technical department")) return "Master coding languages, frameworks, AI databases, and modern cloud deployment protocols.";
+  if (n.includes("non technical")) return "Hone key professional traits like team dynamics, business administration, and soft skills.";
+  if (n.includes("web dev")) return "Explore responsive styling, client interfaces, server logic, and fullstack frameworks.";
+  if (n.includes("data science")) return "Learn statistical modeling, regression models, big data frameworks, and analytics.";
+  if (n.includes("artificial")) return "Master neural structures, automation algorithms, natural processing models, and deep learning.";
+  return "Unlock structured learning pathways and career advancements in this category.";
+};
 
 // ================= API FIX =================
 
@@ -651,145 +645,29 @@ onClick={goBack}
 
 
 {
-
-list.length>0 ?
-
-
-
-list.map(item=>(
-
-
-
-
-<div
-
-className="course-card"
-
-key={item._id}
-
->
-
-
-
-
-
-<img
-
-src={
-
-item.image ||
-
-getImage(
-
-item.name ||
-
-item.title
-
-)
-
-}
-
-/>
-
-
-
-
-
-
-
-<div className="course-content">
-
-
-
-<span className="course-category">
-
-{level}
-
-</span>
-
-
-
-
-
-<h2>
-
-{
-
-item.name ||
-
-item.title
-
-}
-
-</h2>
-
-
-
-
-
-<p>
-
-{
-
-item.description ||
-
-"Explore learning content"
-
-}
-
-</p>
-
-
-
-
-
-
-
-<button
-
-onClick={()=>openItem(item)}
-
->
-
-
-{
-
-level==="courses"
-
-?
-
-"View Details"
-
-:
-
-"Open"
-
-}
-
-
-</button>
-
-
-
-
-
-
-</div>
-
-
-
-
-</div>
-
-
-
-
-))
-
-
-
-
-:
+  list.length > 0 ? (
+    <div className="hierarchy-cards-grid" style={{ width: "100%" }}>
+      {list.map((item, index) => (
+        <div key={item._id} className={`hierarchy-item-card dept-card-${index % 4}`} onClick={() => openItem(item)}>
+          <div className="hierarchy-card-banner">
+            <div className="hierarchy-card-icon-wrapper">
+              {getHierarchyIcon(item.name || item.title)}
+            </div>
+            <div className="hierarchy-card-banner-glow" />
+          </div>
+          <div className="hierarchy-card-content">
+            <span className="hierarchy-card-label">{level}</span>
+            <h3 className="hierarchy-card-title">{item.name || item.title}</h3>
+            <p className="hierarchy-card-desc">{getHierarchyDesc(item.name || item.title, item.description)}</p>
+            <div className="hierarchy-card-action-outline">
+              <span>{level === "courses" ? "View Details" : "Open"}</span>
+              <FaArrowRight size={12} />
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  ) : (
 
 
 
@@ -800,6 +678,7 @@ No Data Found
 </h2>
 
 
+)
 }
 
 

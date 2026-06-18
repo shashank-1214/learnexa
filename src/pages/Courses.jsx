@@ -4,6 +4,12 @@ import { getDepartments, getCategories, getDomains, getTracks } from "../api/hie
 import { getCourses } from "../api/courseApi";
 import { getMyEnrollments, enrollInCourse } from "../api/enrollmentApi";
 import CourseCard from "../components/CourseCard";
+import {
+  FaCode, FaBriefcase, FaGlobe, FaChartLine, FaPaintBrush,
+  FaHandshake, FaCloud, FaShieldAlt, FaFlask, FaRobot,
+  FaKeyboard, FaBook, FaExclamationTriangle, FaFolderOpen,
+  FaArrowRight
+} from "react-icons/fa";
 import "./Courses.css";
 
 const Courses = () => {
@@ -14,7 +20,7 @@ const Courses = () => {
   const [history, setHistory] = useState([]); // Array of { level, items, title }
 
   const [items, setItems] = useState([]); // Current level items (depts, cats, domains, etc.)
-  const [title, setTitle] = useState("Explore Categories");
+  const [title, setTitle] = useState("Courses Catalog");
   const [loading, setLoading] = useState(true);
   const [enrollments, setEnrollments] = useState([]);
   const [error, setError] = useState(null);
@@ -66,7 +72,7 @@ const Courses = () => {
       const depts = await getDepartments();
       setItems(depts);
       setLevel(0);
-      setTitle("Explore Categories");
+      setTitle("Courses Catalog");
 
       const token = localStorage.getItem("token") || localStorage.getItem("userToken");
       if (token && token !== "null" && token !== "undefined" && token.trim() !== "") {
@@ -164,21 +170,20 @@ const Courses = () => {
     }
   };
 
-  // Helper icons and mock summaries for department cards
   const getHierarchyIcon = (name = "") => {
     const n = name.toLowerCase();
-    if (n.includes("tech")) return "💻";
-    if (n.includes("non")) return "🗣️";
-    if (n.includes("web")) return "🌐";
-    if (n.includes("data")) return "📊";
-    if (n.includes("design")) return "🎨";
-    if (n.includes("business")) return "📈";
-    if (n.includes("cloud")) return "☁️";
-    if (n.includes("cyber")) return "🛡️";
-    if (n.includes("security")) return "🔒";
-    if (n.includes("science")) return "🧪";
-    if (n.includes("code") || n.includes("program")) return "⚙️";
-    return "📚";
+    if (n.includes("tech") && !n.includes("non")) return <FaCode />;
+    if (n.includes("non")) return <FaBriefcase />;
+    if (n.includes("web")) return <FaGlobe />;
+    if (n.includes("data")) return <FaChartLine />;
+    if (n.includes("design")) return <FaPaintBrush />;
+    if (n.includes("business")) return <FaHandshake />;
+    if (n.includes("cloud")) return <FaCloud />;
+    if (n.includes("cyber") || n.includes("security")) return <FaShieldAlt />;
+    if (n.includes("science")) return <FaFlask />;
+    if (n.includes("artificial")) return <FaRobot />;
+    if (n.includes("code") || n.includes("program")) return <FaKeyboard />;
+    return <FaBook />;
   };
 
   const getHierarchyDesc = (name = "") => {
@@ -202,11 +207,11 @@ const Courses = () => {
           </div>
           <h1 className="courses-section-title">{title}</h1>
           <p className="courses-section-subtitle">
-            {level === 0 && "Select a learning domain path below to browse custom syllabus topics."}
+            {level === 0 && "Navigate through our structured learning curriculum to discover courses, modules, videos, and assessments."}
             {level === 1 && "Browse specialized disciplines under this study track."}
             {level === 2 && "Choose a subject area to narrow down learning pathways."}
             {level === 3 && "Select a career track path to load enrollment courses."}
-            {level === 4 && "Choose from our verified expert course tracks to start learning."}
+            {level === 4 && "Explore the courses available in this pathway to start learning."}
           </p>
         </div>
       </div>
@@ -219,7 +224,7 @@ const Courses = () => {
           </div>
         ) : error ? (
           <div className="viewport-error-state">
-            <div className="error-icon">⚠️</div>
+            <div className="error-icon"><FaExclamationTriangle /></div>
             <h3>Curriculum Synced Issues</h3>
             <p>{error}</p>
             <button className="btn-lms-retry" onClick={loadInitialData}>
@@ -228,8 +233,13 @@ const Courses = () => {
           </div>
         ) : items.length === 0 ? (
           <div className="viewport-empty-state">
-            <div className="empty-icon">📁</div>
-            <h3>No Categories Found</h3>
+            <div className="empty-icon"><FaFolderOpen /></div>
+            <h3>
+              {level === 0 ? "No Categories Found" :
+               level === 1 ? "No Domains Found" :
+               level === 2 ? "No Tracks Found" :
+               "No Courses Found"}
+            </h3>
             <p>There are currently no items published at this level of hierarchy.</p>
             {level > 0 && (
               <button className="btn-lms-retry" onClick={goBack}>
@@ -255,15 +265,22 @@ const Courses = () => {
         ) : (
           // Levels 0-3 render hierarchy cards (Udemy-like cards layout)
           <div className="hierarchy-cards-grid">
-            {items.map((item) => (
-              <div key={item._id} className="hierarchy-item-card" onClick={() => handleCardClick(item)}>
-                <div className="card-top-accent"></div>
-                <div className="hierarchy-card-icon">{getHierarchyIcon(item.name)}</div>
-                <h3 className="hierarchy-card-title">{item.name}</h3>
-                <p className="hierarchy-card-desc">{getHierarchyDesc(item.name)}</p>
-                <div className="hierarchy-card-action">
-                  <span>Explore Path</span>
-                  <span className="arrow-indic">→</span>
+            {items.map((item, index) => (
+              <div key={item._id} className={`hierarchy-item-card dept-card-${index % 4}`} onClick={() => handleCardClick(item)}>
+                <div className="hierarchy-card-banner">
+                  <div className="hierarchy-card-icon-wrapper">
+                    {getHierarchyIcon(item.name)}
+                  </div>
+                  <div className="hierarchy-card-banner-glow" />
+                </div>
+                <div className="hierarchy-card-content">
+                  <span className="hierarchy-card-label">Curriculum Group</span>
+                  <h3 className="hierarchy-card-title">{item.name}</h3>
+                  <p className="hierarchy-card-desc">{getHierarchyDesc(item.name)}</p>
+                  <div className="hierarchy-card-action-outline">
+                    <span>Explore category</span>
+                    <FaArrowRight size={12} />
+                  </div>
                 </div>
               </div>
             ))}

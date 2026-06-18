@@ -23,7 +23,7 @@ const Navbar = () => {
         {/* Left: Logo */}
         <Link to="/" className="navbar-logo" onClick={() => setIsOpen(false)}>
           <span className="logo-icon">L</span>
-          <span className="logo-text">Lern<span className="logo-highlight">X</span></span>
+          <span className="logo-text">Learn<span className="logo-highlight">exa</span></span>
         </Link>
 
         {/* Hamburger Toggle */}

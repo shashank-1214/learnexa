@@ -1,5 +1,5 @@
 :root {
-  --nav-bg: rgba(255, 255, 255, 0.95);
+  --nav-bg: rgba(255, 255, 255, 0.85);
   --primary-color: #4f46e5;
   --primary-hover: #3730a3;
   --text-main: #0f172a;
@@ -15,9 +15,10 @@
   width: 100%;
   z-index: 1000;
   background: var(--nav-bg);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border-color);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
 }
 
 .navbar-container {
@@ -196,13 +197,14 @@
   font-weight: 650;
   text-decoration: none;
   padding: 0.5rem 1.25rem;
-  border-radius: 8px;
-  transition: all 0.2s ease;
-  box-shadow: 0 4px 10px rgba(168, 85, 247, 0.2);
+  border-radius: 10px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 15px rgba(168, 85, 247, 0.25);
 }
 
 .btn-signup:hover {
-  box-shadow: 0 6px 14px rgba(168, 85, 247, 0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(168, 85, 247, 0.4);
 }
 
 .user-profile-menu {

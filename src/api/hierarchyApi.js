@@ -19,3 +19,18 @@ export const getTracks = async (domainId) => {
   const response = await apiClient.get(`/hierarchy/tracks?domainId=${domainId}`);
   return response.data.data || response.data;
 };
+
+export const createDepartment = async (data) => {
+  const response = await apiClient.post("/hierarchy/departments", data);
+  return response.data;
+};
+
+export const createCategory = async (data) => {
+  const response = await apiClient.post("/hierarchy/categories", data);
+  return response.data;
+};
+
+export const createDomain = async (data) => {
+  const response = await apiClient.post("/hierarchy/domains", data);
+  return response.data;
+};

@@ -159,11 +159,20 @@
   transform: translateY(-1px);
 }
 
-/* Hierarchy Cards Grid (Udemy category layout) */
+/* Hierarchy Cards Grid — horizontal row layout */
 .hierarchy-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
   gap: 2rem;
+  width: 100%;
+}
+
+/* Each card takes equal width, min 280px, in a row */
+.hierarchy-item-card {
+  flex: 1 1 280px;
+  min-width: 280px;
+  max-width: 100%;
 }
 
 .hierarchy-item-card {
@@ -177,7 +186,7 @@
   flex-direction: column;
   position: relative;
   overflow: hidden;
-  height: 100%;
+  /* height: 100% handled by flex-grow below */
 }
 
 .hierarchy-item-card:hover {
@@ -309,12 +318,30 @@
   gap: 2rem;
 }
 
+/* ── Responsive: Tablet (2 cards per row) ── */
+@media (max-width: 1024px) {
+  .hierarchy-item-card {
+    flex: 1 1 calc(50% - 1rem);
+    min-width: calc(50% - 1rem);
+  }
+}
+
+/* ── Responsive: Mobile (1 card per row) ── */
 @media (max-width: 640px) {
   .courses-header-section {
     padding: 2.5rem 1.5rem;
   }
-  
+
   .courses-section-title {
     font-size: 1.75rem;
+  }
+
+  .hierarchy-cards-grid {
+    flex-direction: column;
+  }
+
+  .hierarchy-item-card {
+    flex: 1 1 100%;
+    min-width: 100%;
   }
 }

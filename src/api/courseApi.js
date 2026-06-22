@@ -46,3 +46,8 @@ export const getFinalAssignments = async (courseId) => {
   const response = await apiClient.get(`/content/final-assignments?courseId=${courseId}`);
   return response.data.data || response.data || [];
 };
+
+export const createModule = async (moduleData) => {
+  const response = await apiClient.post("/content/modules", moduleData);
+  return response.data;
+};

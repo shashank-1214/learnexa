@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { loginUser, changePassword as apiChangePassword } from "../api/authApi";
+import { loginUser, registerUser, getCurrentUser, changePassword as apiChangePassword } from "../api/authApi";
 
 const AuthContext = createContext(null);
 
@@ -11,19 +11,25 @@ export const AuthProvider = ({ children }) => {
   const [certificates, setCertificates] = useState([]);
 
   useEffect(() => {
-    // Load persisted auth state on mount
-    const savedToken = localStorage.getItem("token") || localStorage.getItem("userToken");
-    const savedUser = localStorage.getItem("loggedInUser");
-
-    if (savedToken && savedUser) {
-      setToken(savedToken);
-      try {
-        setUser(JSON.parse(savedUser));
-      } catch (err) {
-        console.error("Failed to parse saved user", err);
+    const initializeAuth = async () => {
+      const savedToken = localStorage.getItem("token") || localStorage.getItem("userToken");
+      if (savedToken && savedToken !== "null" && savedToken !== "undefined" && savedToken.trim() !== "") {
+        setToken(savedToken);
+        try {
+          const response = await getCurrentUser();
+          const userData = response.data || response.user || response;
+          setUser(userData);
+          localStorage.setItem("loggedInUser", JSON.stringify(userData));
+        } catch (err) {
+          console.error("Session validation failed", err);
+          logout();
+        }
+      } else {
+        logout(); // clear out any stale user data if no token
       }
-    }
-    setLoading(false);
+      setLoading(false);
+    };
+    initializeAuth();
   }, []);
 
   const login = async (email, password) => {
@@ -34,7 +40,7 @@ export const AuthProvider = ({ children }) => {
       
       // Save token and user details
       const userToken = data.token;
-      const userData = data.user || { email };
+      const userData = data.user || data.data || { email };
 
       setToken(userToken);
       setUser(userData);
@@ -46,6 +52,21 @@ export const AuthProvider = ({ children }) => {
       return { success: true, user: userData, isFirstLogin: data.isFirstLogin || userData.isFirstLogin };
     } catch (err) {
       const errMsg = err.response?.data?.error || err.response?.data?.message || "Login failed";
+      setError(errMsg);
+      throw new Error(errMsg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const register = async (userData) => {
+    setError(null);
+    setLoading(true);
+    try {
+      const data = await registerUser(userData);
+      return data;
+    } catch (err) {
+      const errMsg = err.response?.data?.error || err.response?.data?.message || "Registration failed";
       setError(errMsg);
       throw new Error(errMsg);
     } finally {
@@ -78,7 +99,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, error, login, logout, updatePassword, certificates, setCertificates }}>
+    <AuthContext.Provider value={{ user, token, loading, error, login, register, logout, updatePassword, certificates, setCertificates }}>
       {children}
     </AuthContext.Provider>
   );

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getDepartments, getCategories, getDomains, getTracks } from "../api/hierarchyApi";
+import { getDepartments, getCategories, getDomains } from "../api/hierarchyApi";
 import { getCourses } from "../api/courseApi";
 import { getMyEnrollments, enrollInCourse } from "../api/enrollmentApi";
 import CourseCard from "../components/CourseCard";
@@ -121,13 +121,13 @@ const Courses = () => {
         setLevel(2);
         setTitle(newTitle);
       } else if (level === 2) {
-        // Domain clicked -> fetch Tracks
-        result = await getTracks(item._id);
-        setItems(result);
-        setLevel(3);
-        setTitle(newTitle);
+        // Domain clicked -> fetch Courses directly, skipping Tracks
+        result = await getCourses(item._id);
+        setItems(result || []);
+        setLevel(4);
+        setTitle(`${newTitle} Pathway`);
       } else if (level === 3) {
-        // Track clicked -> fetch Courses and navigate directly to Course Details
+        // Legacy tracks level fallback (unused now, but kept for safe bounds if history acts weird)
         result = await getCourses(item._id);
         if (result && result.length > 0) {
           navigate(`/course/${result[0]._id}`);

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 import { getMyEnrollments } from "../api/enrollmentApi";
@@ -6,7 +6,6 @@ import { getMyEvents } from "../api/authApi";
 import { getMyCertificates } from "../api/certificateApi";
 import { getModules } from "../api/courseApi";
 import { useNavigate } from "react-router-dom";
-import ProgressBar from "../components/ProgressBar";
 import "./Profile.css";
 
 /* ─── course name cleaner ─────────────────────────────────────────── */

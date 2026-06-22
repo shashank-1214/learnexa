@@ -79,6 +79,7 @@ const UserDashboard = () => {
     fetchEnrollments();
     fetchCertificates();
     fetchEvents();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const getToken = () =>
@@ -471,7 +472,7 @@ const UserDashboard = () => {
                       ) : (
                         <button
                           className="ud-btn-primary ud-btn-full"
-                          onClick={() => navigate(`/learn/${courseId(item)}`)}
+                          onClick={() => navigate(`/player/${courseId(item)}`)}
                         >
                           Continue Learning →
                         </button>

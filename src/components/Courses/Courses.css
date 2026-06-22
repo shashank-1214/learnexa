@@ -49,15 +49,9 @@ border-radius:5px;
 
 .courses-container{
 
-
-display:grid;
-grid-template-columns:
-repeat(auto-fill,minmax(290px,1fr));
-
-gap:32px;
-
+display:block;
+width:100%;
 margin-top:45px;
-
 
 }
 

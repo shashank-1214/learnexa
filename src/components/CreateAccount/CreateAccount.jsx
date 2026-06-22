@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useAuth } from "../../context/AuthContext";
 import "./CreateAccount.css";
 
 const CreateAccount = () => {
@@ -16,49 +17,28 @@ const CreateAccount = () => {
       [e.target.name]: e.target.value,
     });
   };
+  const { register } = useAuth();
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
-
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
 
-    const users =
-      JSON.parse(localStorage.getItem("users")) || [];
+    try {
+      await register({
+        name: formData.name,
+        email: formData.email,
+        password: formData.password,
+      });
 
-    // CHECK EXISTING USER
-
-    const existingUser = users.find(
-      (user) => user.email === formData.email
-    );
-
-    if (existingUser) {
-
-      alert("User already exists");
-
-      return;
+      alert("Account Created Successfully");
+      window.location.href = "/user-login";
+    } catch (error) {
+      console.error("Registration Error:", error);
+      alert(error.message || "An unexpected error occurred. Please try again.");
+    } finally {
+      setLoading(false);
     }
-
-    // NEW USER
-
-    const newUser = {
-      id: Date.now(),
-
-      name: formData.name,
-
-      email: formData.email,
-
-      password: formData.password,
-    };
-
-    users.push(newUser);
-
-    localStorage.setItem(
-      "users",
-      JSON.stringify(users)
-    );
-
-    alert("Account Created Successfully");
-
-    window.location.href = "/user-login";
   };
 
   return (
@@ -99,8 +79,8 @@ const CreateAccount = () => {
           required
         />
 
-        <button type="submit">
-          Create Account
+        <button type="submit" disabled={loading}>
+          {loading ? "Creating..." : "Create Account"}
         </button>
 
       </form>

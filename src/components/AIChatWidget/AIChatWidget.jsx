@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { FiMessageSquare, FiX, FiSend, FiCpu } from 'react-icons/fi';
-import chatbotData from '../../data/chatbotData.json';
+import { chatWithAI } from '../../api/helperApi';
 import './AIChatWidget.css';
 
 const AIChatWidget = () => {
@@ -8,7 +8,6 @@ const AIChatWidget = () => {
   const [messages, setMessages] = useState([]);
   const [inputValue, setInputValue] = useState('');
   const [isTyping, setIsTyping] = useState(false);
-  const [showSuggestions, setShowSuggestions] = useState(false);
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -29,72 +28,42 @@ const AIChatWidget = () => {
   useEffect(() => {
     if (!isOpen || messages.length > 0) return;
 
-    const hour = new Date().getHours();
-    let period;
-    if (hour >= 5 && hour < 12) period = 'morning';
-    else if (hour >= 12 && hour < 17) period = 'afternoon';
-    else if (hour >= 17 && hour < 21) period = 'evening';
-    else period = 'night';
-
-    const greeting = chatbotData.greetings[period];
+    const greetingMessage = "Hello! I am Learnexa AI Assistant. How can I help you today?";
     setIsTyping(true);
 
     const timer = setTimeout(() => {
       setIsTyping(false);
-      setMessages([{ role: 'bot', text: greeting.message, id: Date.now() }]);
-      setShowSuggestions(true);
+      setMessages([{ role: 'bot', text: greetingMessage, id: Date.now(), source: 'static' }]);
     }, 900);
 
     return () => clearTimeout(timer);
   }, [isOpen, messages.length]);
 
-  /* ── Normalize query text ── */
-  const normalizeQuery = (text) =>
-    text.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
-
-  /* ── Keyword-based FAQ matching ── */
-  const findAnswer = (query) => {
-    const normalized = normalizeQuery(query);
-    const words = normalized.split(/\s+/);
-
-    let bestMatch = null;
-    let bestScore = 0;
-
-    for (const faq of chatbotData.faqs) {
-      const score = faq.keywords.filter((kw) =>
-        words.some((w) => w.includes(kw) || kw.includes(w))
-      ).length;
-      if (score > bestScore) {
-        bestScore = score;
-        bestMatch = faq;
-      }
-    }
-
-    if (bestScore >= 1) return { answer: bestMatch.answer, fallback: false };
-    return { answer: chatbotData.fallback, fallback: true };
-  };
-
   /* ── Send message handler ── */
-  const sendMessage = (text) => {
+  const sendMessage = async (text) => {
     const trimmed = text.trim();
     if (!trimmed) return;
 
     const userMsg = { role: 'user', text: trimmed, id: Date.now() };
     setMessages((prev) => [...prev, userMsg]);
     setInputValue('');
-    setShowSuggestions(false);
     setIsTyping(true);
 
-    const delay = 600 + Math.random() * 400;
-    setTimeout(() => {
-      const { answer, fallback } = findAnswer(trimmed);
+    try {
+      const response = await chatWithAI(trimmed);
       setIsTyping(false);
       setMessages((prev) => [
         ...prev,
-        { role: 'bot', text: answer, id: Date.now() + 1 },
+        { role: 'bot', text: response.reply || "Sorry, no response.", source: response.source || "unknown", id: Date.now() + 1 },
       ]);
-      if (fallback) setShowSuggestions(true);
-    }, delay);
+    } catch (error) {
+      console.error("Chat Error:", error);
+      setIsTyping(false);
+      setMessages((prev) => [
+        ...prev,
+        { role: 'bot', text: "Sorry, I am having trouble connecting to the server.", source: "error", id: Date.now() + 1 },
+      ]);
+    }
   };
 
   /* ── Enter key support ── */
@@ -117,8 +86,8 @@ const AIChatWidget = () => {
         id="fluxai-fab-btn"
         className={`fluxai-fab${isOpen ? ' fluxai-fab--open' : ''}`}
         onClick={handleToggle}
-        aria-label={isOpen ? 'Close AI Chat' : 'Open AI Chat'}
-        title={isOpen ? 'Close FluxAI' : 'Chat with FluxAI'}
+        aria-label={isOpen ? 'Close Learnexa AI Chat' : 'Open Learnexa AI Chat'}
+        title={isOpen ? 'Close Learnexa AI' : 'Chat with Learnexa AI'}
       >
         {!isOpen && <span className="fluxai-fab-pulse" aria-hidden="true" />}
         {isOpen ? (
@@ -133,7 +102,7 @@ const AIChatWidget = () => {
         id="fluxai-chat-window"
         className={`fluxai-window${isOpen ? ' fluxai-window--visible' : ''}`}
         role="dialog"
-        aria-label="FluxAI Chat"
+        aria-label="Learnexa AI Chat"
         aria-hidden={!isOpen}
       >
         {/* Header */}
@@ -144,8 +113,8 @@ const AIChatWidget = () => {
               <span className="fluxai-status-pulse" />
             </div>
             <div className="fluxai-header-info">
-              <span className="fluxai-bot-name">FluxAI Helper</span>
-              <span className="fluxai-bot-subtitle">AI Assistant • Online</span>
+              <span className="fluxai-bot-name">Learnexa AI</span>
+              <span className="fluxai-bot-subtitle">Learning Assistant • Online</span>
             </div>
           </div>
           <button
@@ -175,7 +144,14 @@ const AIChatWidget = () => {
                   <FiCpu />
                 </div>
               )}
-              <div className="fluxai-bubble">{msg.text}</div>
+              <div className="fluxai-bubble">
+                {msg.text}
+                {msg.role === 'bot' && msg.source && (
+                  <div className="fluxai-source-badge" style={{ fontSize: '0.65rem', marginTop: '4px', opacity: 0.7, fontStyle: 'italic', display: 'block', textAlign: 'right' }}>
+                    {msg.source === 'gemini' ? '✨ Gemini AI' : msg.source === 'static' ? 'Static' : 'Error'}
+                  </div>
+                )}
+              </div>
             </div>
           ))}
 
@@ -193,21 +169,6 @@ const AIChatWidget = () => {
             </div>
           )}
 
-          {/* Quick suggestion pills */}
-          {showSuggestions && !isTyping && (
-            <div className="fluxai-suggestions" role="group" aria-label="Quick questions">
-              {chatbotData.suggestions.map((s, i) => (
-                <button
-                  key={i}
-                  id={`fluxai-suggestion-${i}`}
-                  className="fluxai-pill"
-                  onClick={() => sendMessage(s)}
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          )}
 
           <div ref={messagesEndRef} />
         </div>

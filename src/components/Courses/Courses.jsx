@@ -295,6 +295,7 @@ useEffect(()=>{
 loadDepartments();
 
 
+// eslint-disable-next-line react-hooks/exhaustive-deps
 },[]);
 
 
@@ -401,30 +402,7 @@ else if(level==="domains"){
 
 result=await apiCall(
 
-`/hierarchy/tracks?domainId=${item._id}`
-
-);
-
-
-
-setLevel("tracks");
-
-
-}
-
-
-
-
-
-
-
-else if(level==="tracks"){
-
-
-
-result=await apiCall(
-
-`/content/courses?trackId=${item._id}`
+`/content/courses?domainId=${item._id}`
 
 );
 

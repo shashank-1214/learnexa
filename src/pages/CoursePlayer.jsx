@@ -4,9 +4,10 @@ import { getCourseDetails, getModules, getSubModules, getVideos, getAssignments,
 import { getMyEnrollments, updateProgress } from "../api/enrollmentApi";
 import { getMyCertificates } from "../api/certificateApi";
 import { getFallbackContent, generateQuiz, generateFinalAssignment, getCourseVideo } from "../utils/fallbackContent";
+import { createNote, getNotes } from "../api/notesApi";
 import { normalizeArray, safeRender } from "../utils/normalizeArray";
 import { useAuth } from "../context/AuthContext";
-import ProgressBar from "../components/ProgressBar";
+// eslint-disable-next-line no-unused-vars
 import {
   FaCheckCircle, FaCheck, FaPlay, FaClipboardList, FaQuestionCircle,
   FaTrophy, FaLock, FaChevronDown, FaChevronRight, FaArrowLeft,
@@ -98,6 +99,11 @@ const CoursePlayer = () => {
   // Congratulations Modal state
   const [showCongrats, setShowCongrats] = useState(false);
 
+  // Notes states
+  const [noteText, setNoteText] = useState("");
+  const [isSavingNote, setIsSavingNote] = useState(false);
+  const [videoNotes, setVideoNotes] = useState([]);
+
   useEffect(() => {
     fetchCompleteSyllabusChain();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -117,6 +123,38 @@ const CoursePlayer = () => {
       setQuizAnswers({});
     }
   }, [activeItem, user]);
+
+  useEffect(() => {
+    if (activeItem?.type === "video") {
+      fetchNotes(activeItem.data._id);
+    }
+  }, [activeItem, courseId]);
+
+  const fetchNotes = async (videoId) => {
+    try {
+      const res = await getNotes(courseId);
+      const notesData = Array.isArray(res) ? res : res.data || [];
+      const filtered = notesData.filter((n) => (n.videoId?._id || n.videoId) === videoId);
+      setVideoNotes(filtered);
+    } catch (err) {
+      console.error("Failed to fetch notes", err);
+    }
+  };
+
+  const handleSaveNote = async (videoId) => {
+    if (!noteText.trim()) return;
+    setIsSavingNote(true);
+    try {
+      await createNote(courseId, videoId, noteText);
+      setNoteText("");
+      fetchNotes(videoId);
+    } catch (err) {
+      console.error(err);
+      alert(err.response?.data?.error || "Failed to save note");
+    } finally {
+      setIsSavingNote(false);
+    }
+  };
 
   const getVideoEmbedUrl = (videoItem, currentTopic) => {
     if (!videoItem) return "";
@@ -1157,6 +1195,42 @@ const CoursePlayer = () => {
                       <p className="video-description-text" style={{ marginTop: "1rem", color: "#4b5563" }}>
                         {activeItem.data.description || "Watch the video presentation fully before checking completions."}
                       </p>
+                      
+                      {/* --- NOTES SECTION --- */}
+                      <div className="notes-section" style={{ marginTop: "2rem", padding: "1.5rem", background: "#f8fafc", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
+                        <h3 style={{ fontSize: "1.1rem", marginBottom: "1rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                          <FaClipboardList /> My Notes & Doubts
+                        </h3>
+                        <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+                          <textarea
+                            value={noteText}
+                            onChange={(e) => setNoteText(e.target.value)}
+                            placeholder="Type your notes or doubts here..."
+                            style={{ width: "100%", padding: "0.75rem", borderRadius: "6px", border: "1px solid #cbd5e1", minHeight: "80px", color: "#333", backgroundColor: "#fff" }}
+                          ></textarea>
+                          <button 
+                            className="btn-complete-sub" 
+                            onClick={() => handleSaveNote(activeItem.data._id)}
+                            disabled={isSavingNote}
+                            style={{ alignSelf: "flex-end" }}
+                          >
+                            {isSavingNote ? "Saving..." : "Save Note"}
+                          </button>
+                        </div>
+                        {videoNotes && videoNotes.length > 0 && (
+                          <div style={{ marginTop: "1.5rem" }}>
+                            <h4 style={{ fontSize: "0.95rem", marginBottom: "0.75rem", color: "#475569" }}>Previous Notes</h4>
+                            <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+                              {videoNotes.map((note, idx) => (
+                                <div key={idx} style={{ padding: "0.75rem", background: "#fff", borderRadius: "6px", border: "1px solid #e2e8f0", fontSize: "0.9rem", color: "#333" }}>
+                                  {note.text}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                      
                     </div>
                   </div>
                 );
